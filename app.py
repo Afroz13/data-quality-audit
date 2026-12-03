@@ -7,9 +7,6 @@ Original file is located at
     https://colab.research.google.com/drive/1yeIjNysTFjW6ZoE6a5Y60zLKmJno3MUO
 """
 
-# Install the Streamlit library quietly (-q) in Google Colab because it is not pre-installed by default
-!pip install -q streamlit
-
 # Import Streamlit to build the web interface (buttons, charts, tables)
 import streamlit as st
 
