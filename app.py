@@ -19,11 +19,80 @@ import numpy as np
 # Set the browser tab title and use wide layout so charts have more room
 st.set_page_config(page_title="Data Quality Audit Project", layout="wide")
 
-# Main heading and short subtitle shown at the top of the web app
-st.title("Data Quality Audit & Before/After Dashboard")
-st.write(
-    "Upload a CSV, Excel (.xlsx/.xls), JSON, or TXT file—or load sample data—"
-    "to check data problems, clean them automatically, and compare before vs. after."
+# --- CUSTOM ANALYST STYLING & HERO BANNER ---
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background-color: #0B132B;
+        background-image:
+            radial-gradient(circle at 15% 15%, rgba(0, 180, 216, 0.14), transparent 35%),
+            radial-gradient(circle at 85% 20%, rgba(124, 58, 237, 0.12), transparent 35%),
+            linear-gradient(rgba(0, 180, 216, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 180, 216, 0.04) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+    .hero-box {
+        background: linear-gradient(135deg, #1C2541 0%, #111936 100%);
+        border: 1px solid rgba(0, 180, 216, 0.35);
+        border-radius: 14px;
+        padding: 24px 28px;
+        margin-bottom: 18px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .hero-badge {
+        display: inline-block;
+        background: rgba(0, 180, 216, 0.18);
+        color: #48CAE4;
+        border: 1px solid rgba(0, 180, 216, 0.45);
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+    .hero-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #FFFFFF;
+        margin: 0 0 8px 0;
+    }
+    .hero-sub {
+        font-size: 15px;
+        color: #CBD5E1;
+        margin: 0;
+    }
+    .feature-card {
+        background: #1C2541;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-top: 3px solid #00B4D8;
+        border-radius: 12px;
+        padding: 18px;
+        height: 100%;
+    }
+    .feature-card h4 {
+        color: #F8FAFC;
+        margin: 0 0 6px 0;
+        font-size: 16px;
+    }
+    .feature-card p {
+        color: #94A3B8;
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.45;
+    }
+    </style>
+
+    <div class="hero-box">
+        <div class="hero-badge">AUTOMATED ETL & DATA QUALITY ENGINE</div>
+        <div class="hero-title">Data Quality Audit & Before/After Dashboard</div>
+        <p class="hero-sub">
+            Detect missing cells, duplicate records, negative anomalies, and schema issues—then apply configurable cleaning rules with instant visual proof.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 # Helper function to create fake "dirty" sales data for quick testing
@@ -140,7 +209,38 @@ raw_df = st.session_state.raw_df
 
 # Stop here until a file is uploaded or the sample button is clicked
 if raw_df is None:
-    st.warning("Upload a file above or click **Use Sample Dirty File** to begin.")
+    if raw_df is None:
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown(
+            """
+            <div class="feature-card">
+                <h4>1. Raw Health Audit</h4>
+                <p>Calculates an overall Data Quality Score and scans every column for nulls, exact duplicates, and negative values.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c2:
+        st.markdown(
+            """
+            <div class="feature-card" style="border-top-color: #8B5CF6;">
+                <h4>2. Rule-Based Cleaning</h4>
+                <p>Configure deduplication, negative-value handling, and Mean/Median/Zero imputation from the left control panel.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c3:
+        st.markdown(
+            """
+            <div class="feature-card" style="border-top-color: #10B981;">
+                <h4>3. Before vs. After Proof</h4>
+                <p>Compare pre- and post-cleaning metrics side-by-side with interactive charts and download the cleaned CSV instantly.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     st.stop()
 
 # Check if raw_df is None first; in Colab, st.stop() does not halt execution,
