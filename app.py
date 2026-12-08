@@ -82,6 +82,40 @@ st.markdown(
         font-size: 13.5px;
         line-height: 1.45;
     }
+    .audit-banner-warn {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-left: 4px solid #F59E0B;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 12px 0 16px 0;
+    color: #FDE68A;
+    font-size: 14.5px;
+   }
+   .audit-banner-ok {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-left: 4px solid #10B981;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 12px 0 16px 0;
+    color: #A7F3D0;
+    font-size: 14.5px;
+   }
+   .prob-chip {
+    display: inline-block;
+    background: #1C2541;
+    border: 1px solid rgba(0, 180, 216, 0.35);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    color: #E2E8F0;
+    font-size: 13px;
+   }
+   .prob-chip strong {
+    color: #48CAE4;
+   }
     </style>
 
     <div class="hero-box">
