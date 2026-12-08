@@ -274,6 +274,52 @@ m2.metric("Rows x Columns", f"{before_stats['rows']} x {before_stats['cols']}")
 m3.metric("Missing Cells", before_stats["missing_cells"])
 m4.metric("Duplicates / Negatives", f"{before_stats['duplicates']} / {before_stats['negatives']}")
 
+# --- AUDIT ISSUE SUMMARY BANNER & TOP PROBLEM COLUMNS ---
+issue_parts = []
+if before_stats["missing_cells"] > 0:
+    issue_parts.append(f"{before_stats['missing_cells']} missing cell(s)")
+if before_stats["duplicates"] > 0:
+    issue_parts.append(f"{before_stats['duplicates']} duplicate row(s)")
+if before_stats["negatives"] > 0:
+    issue_parts.append(f"{before_stats['negatives']} negative value(s)")
+
+if issue_parts:
+    st.markdown(
+        f'<div class="audit-banner-warn"><strong>Issues Detected:</strong> {", ".join(issue_parts)} across {before_stats["rows"]:,} rows × {before_stats["cols"]} columns.</div>',
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        '<div class="audit-banner-ok"><strong>Clean Baseline:</strong> No missing cells, exact duplicates, or negative numeric values detected in the raw dataset.</div>',
+        unsafe_allow_html=True,
+    )
+
+# Rank columns by total detected issues (missing + negative)
+ranked_cols = []
+for col in raw_df.columns:
+    m_cnt = int(raw_df[col].isna().sum())
+    n_cnt = int((raw_df[col].dropna() < 0).sum()) if pd.api.types.is_numeric_dtype(raw_df[col]) else 0
+    total_issues = m_cnt + n_cnt
+    if total_issues > 0:
+        ranked_cols.append((col, total_issues, m_cnt, n_cnt))
+
+ranked_cols.sort(key=lambda item: item[1], reverse=True)
+
+if ranked_cols:
+    st.markdown("**Top Problem Columns (by total issues)**")
+    chips_html = ""
+    for col_name, tot_cnt, m_cnt, n_cnt in ranked_cols[:3]:
+        details = []
+        if m_cnt > 0:
+            details.append(f"{m_cnt} missing")
+        if n_cnt > 0:
+            details.append(f"{n_cnt} negative")
+        chips_html += (
+            f'<span class="prob-chip"><strong>{col_name}</strong>: '
+            f'{tot_cnt} issue(s) <em>({", ".join(details)})</em></span>'
+        )
+    st.markdown(chips_html, unsafe_allow_html=True)
+
 # Show column-by-column issue breakdown......
 st.subheader("Column-by-Column Audit Table")
 audit_rows = []
