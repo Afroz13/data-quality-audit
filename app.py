@@ -124,7 +124,7 @@ def create_sample_data() -> pd.DataFrame:
     df = pd.concat([df, df.iloc[[0, 1, 2]]], ignore_index=True)
     return df
 
-# Helper function that reads an uploaded file (CSV, Excel, JSON, TXT) into a pandas DataFrame
+# Helper function which helps in reading the uploaded file / data (CSV, Excel, JSON, TXT) into a pandas DataFrame
 def load_uploaded_file(file) -> pd.DataFrame:
     filename = file.name.lower()
 
@@ -135,7 +135,8 @@ def load_uploaded_file(file) -> pd.DataFrame:
     elif filename.endswith(".json"):
         return pd.read_json(file)
     elif filename.endswith(".txt"):
-        # Try comma-separated first; fall back to tab-separated if needed
+        # Try comma-separated first; 
+        #fall back to tab-separated if needed
         try:
             return pd.read_csv(file, sep=",")
         except Exception:
@@ -144,29 +145,29 @@ def load_uploaded_file(file) -> pd.DataFrame:
     else:
         raise ValueError("Unsupported file type. Please upload CSV, XLSX, XLS, JSON, or TXT.")
 
-# Helper function that calculates basic quality counts and a 0-100 score
+# Helper function that helps in calculating the  basic quality counts and a 0-100 score
 def check_data_quality(df: pd.DataFrame) -> dict:
     rows, cols = df.shape
     total_cells = max(1, rows * cols)
 
-    # Count total empty/missing cells across the entire table
+    # Count total empty or the missing cells across the entire table
     missing_cells = int(df.isna().sum().sum())
 
-    # Count exact duplicate rows
+    # Count exact duplicate rows---
     duplicates = int(df.duplicated().sum())
 
-    # Count negative numbers across all numeric columns
+    # Negative numbers counted across all columns..
     num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
     negatives = 0
     for col in num_cols:
         negatives += int((df[col].dropna() < 0).sum())
 
-    # Calculate simple percentage scores for completeness, uniqueness, and validity
+    # Calculate simple percentage scores for completeness, uniqueness, and validity of the data
     completeness = ((total_cells - missing_cells) / total_cells) * 100.0
     uniqueness = ((max(1, rows) - duplicates) / max(1, rows)) * 100.0
     validity = max(0.0, 100.0 - (negatives / total_cells) * 400.0)
 
-    # Weighted overall score out of 100
+    # Weighted overall score out of 100 (Scoring the Analysis)
     score = round((completeness * 0.4) + (uniqueness * 0.3) + (validity * 0.3), 1)
 
     return {
@@ -178,7 +179,7 @@ def check_data_quality(df: pd.DataFrame) -> dict:
         "score": score,
     }
 
-# --- STEP A: GET DATA (UPLOAD OR SAMPLE BUTTON) ---
+# --- STEP A: GET DATA (UPLOAD THE DATA OR ELSE USE THE SAMPLE BUTTON) ----
 col_upload, col_btn = st.columns([3, 1])
 with col_upload:
     uploaded_file = st.file_uploader(
@@ -190,7 +191,7 @@ with col_btn:
     st.write("")
     load_sample = st.button("Use Sample Dirty File", width="stretch")
 
-# Use session_state so the loaded table stays saved when the user clicks dropdowns/checkboxes
+# Use session_state so the loaded table stays saved when the user clicks dropdowns/checkboxes ...
 if "raw_df" not in st.session_state:
     st.session_state.raw_df = None
 
@@ -207,7 +208,7 @@ elif load_sample:
 
 raw_df = st.session_state.raw_df
 
-# Stop here until a file is uploaded or the sample button is clicked
+# Stop here until a file is uploaded or the sample button is clicked (Stoping Point)
 if raw_df is None:
     c1, c2, c3 = st.columns(3)
     with c1:
@@ -253,7 +254,7 @@ if raw_df.empty:
 else:
     print(f"Dataset ready with {raw_df.shape[0]} rows and {raw_df.shape[1]} columns.")
 
-# --- STEP B: AUTOMATION SETTINGS IN THE SIDEBAR ---
+# - --- STEP B: IN THE SIDEBAR AUTOMATION SETTINGS----
 st.sidebar.header("Cleaning Rules")
 remove_dupes = st.sidebar.checkbox("Remove duplicate rows", value=True)
 fix_negatives = st.sidebar.checkbox("Set negative numbers to 0", value=True)
@@ -263,7 +264,7 @@ fill_numeric = st.sidebar.selectbox(
 )
 fill_text = st.sidebar.checkbox("Fill missing text with 'Unknown'", value=True)
 
-# --- STEP C: CHECK RAW DATA ("BEFORE") ---
+# ---  STEP C: CHECKING THE  RAW DATA ("BEFORE AUTOMATION IS DONE")  ---
 before_stats = check_data_quality(raw_df)
 
 st.header("1. Before Automation (Raw Data Check)")
@@ -273,7 +274,7 @@ m2.metric("Rows x Columns", f"{before_stats['rows']} x {before_stats['cols']}")
 m3.metric("Missing Cells", before_stats["missing_cells"])
 m4.metric("Duplicates / Negatives", f"{before_stats['duplicates']} / {before_stats['negatives']}")
 
-# Show column-by-column issue breakdown
+# Show column-by-column issue breakdown......
 st.subheader("Column-by-Column Audit Table")
 audit_rows = []
 for col in raw_df.columns:
@@ -287,7 +288,7 @@ for col in raw_df.columns:
     })
 st.dataframe(pd.DataFrame(audit_rows), width="stretch", hide_index=True)
 
-# Pick numeric and category columns for charts
+# Picking thE  numeric and the category columns for charts for execution
 numeric_cols = raw_df.select_dtypes(include=[np.number]).columns.tolist()
 cat_cols = raw_df.select_dtypes(exclude=[np.number]).columns.tolist()
 
@@ -312,7 +313,7 @@ if numeric_cols:
             st.caption("Raw Summary Statistics")
             st.dataframe(raw_df[[selected_num]].describe(), width="stretch")
 
-# --- STEP D: RUN AUTOMATED CLEANING ("AUTOMATION") ---
+# ---- STEP D: RUNING OF THE AUTOMATED CLEANING ("AUTOMATION IS EXECUTING HERE") ---
 clean_df = raw_df.copy()
 
 if remove_dupes:
@@ -321,7 +322,7 @@ if remove_dupes:
 for col in numeric_cols:
     if col in clean_df.columns:
         if fix_negatives:
-            # clip(lower=0) replaces any number below 0 with 0
+            # clip(lower=0) It replaces the number below 0 with 0
             clean_df[col] = clean_df[col].clip(lower=0)
         if fill_numeric == "Median":
             median_val = clean_df[col].median()
@@ -337,7 +338,7 @@ if fill_text:
         if col in clean_df.columns:
             clean_df[col] = clean_df[col].fillna("Unknown")
 
-# --- STEP E: CHECK CLEANED DATA ("AFTER") ---
+# --- STEP E: CHECK CLEANED DATA ("AFTER ANALYSIS IS COMPLETED") ----
 after_stats = check_data_quality(clean_df)
 
 st.divider()
@@ -359,7 +360,7 @@ if selected_num:
             clean_grp = clean_df.groupby(selected_cat, dropna=False)[selected_num].sum()
             st.bar_chart(clean_grp, width="stretch")
 
-# --- STEP F: COMPARE BEFORE VS. AFTER ---
+# --- STEP F: COMPARE BEFORE VS. AFTER THE ANALYSIS ---
 st.divider()
 st.header("3. Before vs. After Comparison")
 
@@ -390,10 +391,16 @@ if selected_num:
 
 st.dataframe(pd.DataFrame(comparison_data), width="stretch", hide_index=True)
 
-# Let the user download the cleaned file as a CSV
+# User download the cleaned file as a CSV file
 st.download_button(
     label="Download Cleaned Data (CSV)",
     data=clean_df.to_csv(index=False).encode("utf-8"),
     file_name="cleaned_output.csv",
     mime="text/csv",
+)
+
+# Adding Water mark
+st.markdown(
+    '<div class="watermark-fixed">MD AFROZ ANSARI</div>',
+    unsafe_allow_html=True,
 )
