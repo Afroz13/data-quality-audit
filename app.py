@@ -209,7 +209,6 @@ raw_df = st.session_state.raw_df
 
 # Stop here until a file is uploaded or the sample button is clicked
 if raw_df is None:
-    if raw_df is None:
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown(
@@ -224,6 +223,24 @@ if raw_df is None:
     with c2:
         st.markdown(
             """
+            <div class="feature-card" style="border-top-color: #8B5CF6;">
+                <h4>2. Rule-Based Cleaning</h4>
+                <p>Configure deduplication, negative-value handling, and Mean/Median imputation from the left control panel.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c3:
+        st.markdown(
+            """
+            <div class="feature-card" style="border-top-color: #10B981;">
+                <h4>3. Before vs. After Proof</h4>
+                <p>Compare pre- and post-cleaning metrics side-by-side with interactive charts and download the cleaned CSV instantly.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    st.stop()       """
             <div class="feature-card" style="border-top-color: #8B5CF6;">
                 <h4>2. Rule-Based Cleaning</h4>
                 <p>Configure deduplication, negative-value handling, and Mean/Median/Zero imputation from the left control panel.</p>
