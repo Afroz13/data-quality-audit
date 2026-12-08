@@ -401,6 +401,6 @@ st.download_button(
 
 # Adding Water mark
 st.markdown(
-    '<div class="watermark-fixed">MD AFROZ ANSARI</div>',
+    '<div class="watermark-fixed">developed by- MD AFROZ ANSARI</div>',
     unsafe_allow_html=True,
 )
