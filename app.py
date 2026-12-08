@@ -240,7 +240,7 @@ if raw_df is None:
             """,
             unsafe_allow_html=True,
         )
-    st.stop()       """
+    st.stop()  
             <div class="feature-card" style="border-top-color: #8B5CF6;">
                 <h4>2. Rule-Based Cleaning</h4>
                 <p>Configure deduplication, negative-value handling, and Mean/Median/Zero imputation from the left control panel.</p>
